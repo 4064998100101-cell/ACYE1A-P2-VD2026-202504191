@@ -4,11 +4,18 @@
 
 .equ SYS_OPENAT, 56
 .equ SYS_CLOSE,  57
+.equ SYS_LSEEK,  62
 .equ SYS_READ,   63
 .equ SYS_WRITE,  64
 .equ SYS_BRK,    214
+
+
 .equ AT_FDCWD,   -100
 .equ O_RDONLY,   0
+.equ O_WR_CREATE, 577
+.equ MODE_0644,   420
+.equ SEEK_SET,     0
+
 
 //Vamos a crear una seccion completa solo para los errores ese sera el rodata
 
@@ -41,6 +48,18 @@ err_mem_len  = . - err_mem - 1
 err_global: .asciz "Error: cometiste un error manco\n"
 err_global_len = . - err_global -1
 
+err_seek:   .asciz "Error: fallo al posicionar en el offset de pixeles.\n"
+err_seek_len =. -err_seek - 1
+
+err_read_px:  .asciz "Error: lectura incompleta de la matriz de pixeles. \n"
+err_read_px_len = . -err_read_px -1
+
+err_save_open:   .asciz "Error: no se pudo crear el archivo BMP de salida.\n"
+err_save_open_len = . - err_save_open - 1
+
+err_save_write:  .asciz "Error: error al escribir el archivo BMP de salida.\n"
+err_save_write_len = . - err_save_write - 1
+
 .section .bss
 .align 4
 
@@ -63,7 +82,11 @@ bmp_reservar_heap:
 	stp     x19, x20, [sp, #-16]!
 	mov     x29, sp
 	
+	cbz 	x0, brk_fail
+
+	
 	mov     x19, x0
+	
 	mov     x0, #0
 	mov	x8, #SYS_BRK
 	svc	#0
@@ -81,13 +104,15 @@ bmp_reservar_heap:
 	b.lo	brk_fail
 // Tercera fase de errores
 	
+	mov 	x0, x20
+	b	brk_done
+
 brk_fail:
-	mov 	x0, #1
-	ldr 	x1, =err_global
-	mov	x2, #err_global_len
-	mov 	x8, #SYS_WRITE
-	svc     #0
-	mov 	x0, #0
+	ldr	x1, =err_mem
+	mov	x2, #err_mem_len
+	bl	write_msg
+	mov	x0, #0
+
 
 brk_done:
 	ldp 	x19, x20, [sp], #16
@@ -100,6 +125,8 @@ bmp_abrir_y_cargar:
 	stp     x19, x20, [sp, #-16]
 	stp     x21, x22, [sp, #-16]
 	stp     x23, x24, [sp, #-16]
+	stp	x25, x26, [sp, #-16]
+	stp	x27, x28, [sp, #-16]
 	mov	x29, sp
 
 	mov	x19, x0
@@ -136,41 +163,88 @@ bmp_abrir_y_cargar:
 	
 	cmp	w1, #'M'
 	b.ne	bmp_err_sig
+
+// Calculo de los 54 pixeles completos
+
 	ldr	w23, [x22, #10]
 	cmp	w23, #54
 	b.lo 	bmp_err_offset
 
-	ldr	w2, [x22, #18]	// lee el ancho
-	ldr 	w3, [x22, #22]  // lee el alto
-	cmp	w2, #0          // se compara que el ancho no sea cero
+// alto y ancho siguiendo la convencion de codigo 
+
+	ldr	w25, [x22, #18]
+	cmp	w25, #0
 	ble	bmp_err_dims
-	cmp	w3, #0		// revisa que el alto no sea cero
-	ble	bmp_err_dims
+	
+	ldr	w26, [x22, #22]
+	cmp	w26. #0
+	b.eq	bmp_err_dims
+	b.gt	alto_ok
+	neg	w26, w26
+
+alto_ok:
 	ldrh	w4, [x22, #28]
 	cmp	w4, #24
 	b.ne	bmp_err_bpp
-	ldr	w5, [x22, #30]
-	cbnz 	w5, bmp_err_comp
 	
+	ldr 	w5, [x22, #30]
+	cbnz	w5, bmp_err_comp
+	
+	mov	w0, w25
+	bl	bmp_calcular_stride
+	mov	x25, x0
+	uxtw	x26, w26
+	mul 	x27, x24, x26
+	
+//reservar para la matriz de pixeles
 
-// Ahora vamos a calcular todo en conjunto 
+	mov 	x0, x27
+	bl	bmp_reservar_heap
+	cbz	x0, bmp_err_close
+	mov	x28, x0
 	
-	mov	w0, w2
-	bl 	bmp_calcular_stride	// este en automatico se guarda en x0
-	mov 	x24, x0			// stride guardado
-	uxtw	x3, w3
-	mul	x0, x24, x3
-	bl 	bmp_reservar_heap
-	cbz 	x0, bmp_err_close
-	str	x21, [x20, #0]
-	uxtw	x23, w23
-	str 	x23, [x20, #8]
-	uxtw	x2, w2
-	str	x2, [x20, #16]
-	str	x3, [x20, #24]
-	str     x0, [x20, #32]
-	mov 	x0, #0
-	b 	bmp_ret
+	mov 	x0, x21
+	uxtw	x1, w23
+	mov	x2, #SEEK_SET
+	mov	x8, #SYS_LSEEK
+	svc	#0
+	cmp	x0, #0
+	blt 	bmp_err_seek
+
+	mov	x22, #0     // bytes que estan siendo leidos
+// ciclo de lectura de los pixeles
+leer_pixeles_loop: 
+	cmp	x22, x27
+	b.hs	leer_pixeles_ok
+	
+	mov	x0, x21
+	add 	x1, x28, x22  // destino = buf_pixeles + bytes_leidos
+	sub	x2, x27, x22  // faltantes = tam_matriz - bytes_leidos
+	moc	x8, #SYS_READ
+	svc	#0
+	cmp	x0, #0
+	ble	bmp_err_read_px
+	add	x22, x22, x0
+	b	leer_pixeles_loop
+
+leer_pixeles_ok:
+    // Cerrar archivo de entrada (ya esta todo en memoria)
+    mov     x0, x21
+    mov     x8, #SYS_CLOSE
+    svc     #0
+
+    // Guardar metadatos en struct salida
+    str     xzr, [x20, #0]      // fd cerrado
+    uxtw    x23, w23
+    str     x23, [x20, #8]      // offset
+    uxtw    x25, w25
+    str     x25, [x20, #16]     // ancho
+    str     x26, [x20, #24]     // alto_abs
+    str     x24, [x20, #32]     // stride
+    str     x28, [x20, #40]     // buf_pixeles
+
+    mov     x0, #0
+    b       bmp_ret
 
 // bloques de error
 
@@ -212,6 +286,16 @@ bmp_err_comp:
     mov     x2, #err_comp_len
     b       bmp_print_close
 
+bmp_err_seek:
+    ldr     x1, =err_seek
+    mov     x2, #err_seek_len
+    b       bmp_print_close
+
+bmp_err_read_px:
+    ldr     x1, =err_read_px
+    mov     x2, #err_read_px_len
+    b       bmp_print_close
+
 bmp_print_close:
     bl      write_msg
 
@@ -227,6 +311,86 @@ bmp_print_err_exit:
     mov     x0, #-1
     b       bmp_ret
 
+bmp_guardar:
+	stp	x29, x30, [sp, #-16]
+	stp	x19, x20, [sp, #-16]
+	stp	x21, x22, [sp, #-16]
+	stp	x23, x24, [sp, #-16]
+	mov 	x29, sp
+	
+	mov	x19, x0
+	mov	x20, x1
+
+	mov	x0, #AT_FDCWD
+	mov	x1, x19
+	mov	x2, #O_WR_CREATE
+	mov	x3, #MODE_0644
+	mov	x8, #SYS_OPENAT
+	svc	#0
+	cmp	x0, #0
+	blt	save_err_open
+	mov	x21, x0
+	
+	mov	x0, x21
+	ldr	x1, =hdr_buf
+	mov	x2, #54
+	mov 	x8, #SYS_WRITE
+	svc	#0
+	cmp	x0, #54
+	b.ne	save_err_write_close
+	
+	ldr	x22, [x20, #24]
+	ldr	x23, [x20, #32]
+	mul	x24, x22, x23	// total de bytes
+	ldr	x22, [x20, #40]
+	
+	mov	x19, #0
+
+write_pixeles_loop:
+
+	cmp	x19, x24
+	b.hs	save_ok
+	
+	mov	x0, x21
+	add	x1, x22, x19
+	sub	x2, x24, x19
+	mov	x8, #SYS_WRITE
+	svc	#0
+	cmp	x0, #0
+	ble	save_err_write_close
+	add	x19, x19, x0
+	b	write_pixeles_loop
+
+save_ok:
+	mov	x0, x21
+	mov	x8, #SYS_CLOSE
+	svc	#0
+	mov	x0, #0
+	b	save_ret
+
+save_err_open:
+    ldr     x1, =err_save_open
+    mov     x2, #err_save_open_len
+    bl      write_msg
+    mov     x0, #-1
+    b       save_ret
+
+save_err_write_close:
+    ldr     x1, =err_save_write
+    mov     x2, #err_save_write_len
+    bl      write_msg
+    mov     x0, x21
+    mov     x8, #SYS_CLOSE
+    svc     #0
+    mov     x0, #-1
+
+save_ret:
+    ldp     x23, x24, [sp], #16
+    ldp     x21, x22, [sp], #16
+    ldp     x19, x20, [sp], #16
+    ldp     x29, x30, [sp], #16
+    ret
+
 write_msg:
     stp     x29, x30, [sp, #-16]!
     mov     x0, #1
@@ -236,6 +400,8 @@ write_msg:
     ret
 
 bmp_ret:
+    ldp     x27, x28, [sp], #16
+    ldp     x25, x26, [sp], #16
     ldp     x23, x24, [sp], #16
     ldp     x21, x22, [sp], #16
     ldp     x19, x20, [sp], #16
