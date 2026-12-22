@@ -56,7 +56,6 @@ _start:
 	ble	salir_error
 
 // 3. Reemplazar '\n' (10) o '\r' (13) por '\0'
-
     	ldr     x1, =ruta_buf
     	mov     x2, #0
 
