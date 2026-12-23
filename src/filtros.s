@@ -41,7 +41,7 @@ clamp_u8:
     cmp     x0, #0
     csel    x0, xzr, x0, lt  //xzr siempre es cero funciona como un comparador si es menor que cero entonces se queda como cero
     cmp     x0, #255
-    mov     x9, #255            // antes: x1
+    mov     x9, #255          // antes: x1
     csel    x0, x9, x0, gt      // antes: x1
     uxtb    w0, w0
     ret
@@ -164,7 +164,7 @@ gris_x_loop:
     ldrb    w3, [x1, #1]    //G
     ldrb    w4, [x1, #2]    //R
 
-    // funcion de altura para la escala de grises Y = (306*R + 601*G + 117*B+ 512 )
+    // funcion de altura para la escala de grises Y = (306*R + 601*G + 117*B+ 512 )/1024
     mov     x5, #306
     mul     x6, x4, x5     // 306*R
     mov     x5, #601
