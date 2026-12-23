@@ -41,8 +41,8 @@ clamp_u8:
     cmp     x0, #0
     csel    x0, xzr, x0, lt  //xzr siempre es cero funciona como un comparador si es menor que cero entonces se queda como cero
     cmp     x0, #255
-    mov     x9, #255          // antes: x1
-    csel    x0, x9, x0, gt      // antes: x1
+    mov     x9, #255          
+    csel    x0, x9, x0, gt      
     uxtb    w0, w0
     ret
 
@@ -336,6 +336,7 @@ sepia_y_next:
 
 sepia_done:
 
+
     mov     x0, #STDOUT_FD
     ldr     x1, =msg_px_antes
     mov     x2, #msg_px_antes_len
@@ -344,7 +345,7 @@ sepia_done:
 
     ldr     x0, =px_orig
     ldrb    w2, [x0, #0]
-    ldrb    w1, [x0, #0]
+    ldrb    w1, [x0, #1]
     ldrb    w0, [x0, #2]
     bl      print_rgb
     
@@ -457,7 +458,7 @@ negativo_done:
 
     ldr     x0, =px_orig
     ldrb    w2, [x0, #0]
-    ldrb    w1, [x0, #0]
+    ldrb    w1, [x0, #1]
     ldrb    w0, [x0, #2]
     bl      print_rgb
     

@@ -2,6 +2,7 @@
 
 .equ SYS_READ,    63
 .equ SYS_WRITE,   64
+.equ SYS_CLOSE,   57
 .equ SYS_EXIT,    93
 .equ STDIN_FD,    0
 .equ STDOUT_FD,   1
@@ -111,16 +112,22 @@ menu_loop:
     b       menu_loop
 
 opcion_sepia:
+    bl      recargar_bmp_original
+    cbnz    x0, menu_loop
     ldr     x0, =bmp_info
     bl      filtro_sepia
     b       menu_loop
 
 opcion_grises:
+    bl      recargar_bmp_original
+    cbnz    x0, menu_loop
     ldr     x0, =bmp_info
     bl      filtro_grises
     b       menu_loop
 
 opcion_negativo:
+    bl      recargar_bmp_original
+    cbnz    x0, menu_loop
     ldr     x0, =bmp_info
     bl      filtro_negativo
     b       menu_loop
@@ -158,3 +165,22 @@ salir_error:
     mov     x0, #1
     mov     x8, #SYS_EXIT
     svc     #0
+
+recargar_bmp_original:
+    stp     x29, x30, [sp, #-16]!
+    mov     x29, sp
+
+    ldr     x1, =bmp_info
+    ldr     w0, [x1]
+    cmp     w0, #0
+    ble     .Lrecargar_abrir        
+    mov     x8, #SYS_CLOSE
+    svc     #0
+
+.Lrecargar_abrir:
+    ldr     x0, =ruta_buf
+    ldr     x1, =bmp_info
+    bl      bmp_abrir_y_cargar
+
+    ldp     x29, x30, [sp], #16
+    ret
