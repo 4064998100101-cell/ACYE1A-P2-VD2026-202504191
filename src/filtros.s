@@ -132,13 +132,12 @@ filtro_grises:
     ldr     x23, [x19, #40] // Donde empienza los pixeles
 
     cbz     x23, gris_ret
-
     ldr     x0, =px_orig
     ldrb    w1, [x23, #0]
     ldrb    w2, [x23, #1]
     ldrb    w3, [x23, #2]
     strb    w1, [x0, #0]  // escribe en el primer byte(X0,0) el primer pixel RGB (W1)
-    strb    w2, [x0, #1]  // escribe en el segundo byrte
+    strb    w2, [x0, #1]  // escribe en el segundo byte
     strb    w3, [x0, #2]
 
     mov     x24, #0 //y=0
@@ -164,14 +163,13 @@ gris_x_loop:
     ldrb    w3, [x1, #1]    //G
     ldrb    w4, [x1, #2]    //R
 
-    // funcion de altura para la escala de grises Y = (306*R + 601*G + 117*B+ 512 )/1024
+    // funcion de altura para la escala de grises Y = (306*R + 601*G + 117*B)/1024
     mov     x5, #306
     mul     x6, x4, x5     // 306*R
     mov     x5, #601
     madd    x6, x3, x5, x6 // 306*R + 601*G
     mov     x5, #117
     madd    x6, x2, x5, x6 // 306*R + 601*G + 117*B
-    add     x6, x6, #512 // 306*R + 601*G + 117*B+ 512
     lsr     x6, x6, #10    // para poder ahorrarnos el dividir por 1024 cambiamos a 2^10
     mov     x0, x6
     bl      clamp_u8
@@ -187,7 +185,7 @@ gris_y_next:
     add     x24, x24, #1
     b       gris_y_loop
 
-// Esta parte se encarga de repetir de forma constante la impresion antes y despues de la ejecucion
+// Esta parte se encarga de repetir de forma constante la impresion durante la ejecucion
 gris_done:
 
     mov     x0, #STDOUT_FD
@@ -195,11 +193,11 @@ gris_done:
     mov     x2, #msg_px_antes_len
     mov     x8, #SYS_WRITE
     svc     #0
-
+// pixel que se va a mostrar en tiempo real
     ldr     x0, =px_orig
-    ldrb    w2, [x0, #0]
-    ldrb    w1, [x0, #1]
-    ldrb    w0, [x0, #2]
+    ldrb    w2, [x0, #3]
+    ldrb    w1, [x0, #4]
+    ldrb    w0, [x0, #5]
     bl      print_rgb
     
     mov     x0, #STDOUT_FD
@@ -208,9 +206,9 @@ gris_done:
     mov     x8, #SYS_WRITE
     svc     #0
 
-    ldrb    w0, [x23, #2]
-    ldrb    w1, [x23, #1]
-    ldrb    w2, [x23, #0]
+    ldrb    w0, [x23, #5]
+    ldrb    w1, [x23, #4]
+    ldrb    w2, [x23, #3]
     bl      print_rgb
 
     mov     x0, #STDOUT_FD
@@ -291,7 +289,6 @@ sepia_x_loop:
     madd    x6, x5, x3, x6
     mov     x5, #194
     madd    x6, x5, x2, x6
-    add     x6, x6, #512
     lsr     x0, x6, #10
     bl      clamp_u8
     mov     w7, w0 // R
@@ -304,7 +301,6 @@ sepia_x_loop:
     madd    x6, x3, x5, x6
     mov     x5, #173
     madd    x6, x5, x2, x6
-    add     x6, x6, #512
     lsr     x0, x6, #10
     bl      clamp_u8
     mov     w8, w0 // G
@@ -317,7 +313,6 @@ sepia_x_loop:
     madd    x6, x3, x5, x6
     mov     x5, #135
     madd    x6, x5, x2, x6
-    add     x6, x6, #512
     lsr     x0, x6, #10
     bl      clamp_u8 // w0 = B
     
@@ -436,7 +431,7 @@ negativo_x_loop:
     sub     w4, w5, w4   // B(negativo) = 255 - B
     
 
-    strb    w2, [x1, #0]
+    strb    w2, [x1, #0]  // aqui lo tira al registro x1
     strb    w3, [x1, #1]
     strb    w4, [x1, #2]
 

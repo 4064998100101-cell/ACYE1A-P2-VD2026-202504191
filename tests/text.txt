@@ -1,1 +1,13 @@
 /home/toco/proyectos/ACYE1A-P2-VD2026-202504191/tests/casa_64x64.bmp
+/home/toco/proyectos/ACYE1A-P2-VD2026-202504191/tests/casa_compleja_64x64.bmp
+/proyectos/ACYE1A-P2-VD2026-202504191/tests/casa_64x64.bmp
+
+
+// compila los datos y crea un archivo de prueba
+
+aarch64-linux-gnu-gcc -static -o programa src/main.c build/*.o
+qemu-aarch64 ./programa
+
+aarch64-linux-gnu-as temperatura.s -o temperatura.o
+aarch64-linux-gnu-ld temperatura.o -o temperatura
+qemu-aarch64 ./temperatura
