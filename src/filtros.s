@@ -41,8 +41,8 @@ clamp_u8:
     cmp     x0, #0
     csel    x0, xzr, x0, lt  //xzr siempre es cero funciona como un comparador si es menor que cero entonces se queda como cero
     cmp     x0, #255
-    mov     x1, #255
-    csel    x0, x1, x0, gt
+    mov     x9, #255            // antes: x1
+    csel    x0, x9, x0, gt      // antes: x1
     uxtb    w0, w0
     ret
 
@@ -239,6 +239,260 @@ gris_ret:
     RET
 
 filtro_sepia:
-RET
+    stp     x29, x30, [sp, #-16]!
+    stp     x19, x20, [sp, #-16]!
+    stp     x21, x22, [sp, #-16]!
+    stp     x23, x24, [sp, #-16]!
+    stp     x25, x26, [sp, #-16]!
+    mov     x29, sp 
+
+    mov     x19, x0
+    ldr     x20, [x19, #16] // ancho del documento
+    ldr     x21, [x19, #24] // alto del bmp
+    ldr     x22, [x19, #32] // stride
+    ldr     x23, [x19, #40] // Donde empienza los pixeles
+
+    ldr     x0, =px_orig
+    ldrb    w1, [x23, #0]
+    ldrb    w2, [x23, #1]
+    ldrb    w3, [x23, #2]
+    strb    w1, [x0, #0]
+    strb    w2, [x0, #1]
+    strb    w3, [x0, #2]
+
+    mov     x24, #0 // y=0
+
+sepia_y_loop:
+
+    cmp     x24, x21
+    b.hs    sepia_done
+    mul     x25, x24, x22
+    add     x25, x23, x25
+    mov     x26, #0
+
+sepia_x_loop:
+
+    cmp     x26, x20
+    b.hs    sepia_y_next
+    
+    add     x1, x25, x26
+    add     x1, x1, x26
+    add     x1, x1, x26
+
+    ldrb    w2, [x1, #0]  // B
+    ldrb    w3, [x1, #1]  // G
+    ldrb    w4, [x1, #2]  // R
+
+// R[sepia] = (402*R + 788*G + 194*B +512)/1024
+
+    mov     x5, #402
+    mul    x6, x4, x5
+    mov     x5, #788
+    madd    x6, x5, x3, x6
+    mov     x5, #194
+    madd    x6, x5, x2, x6
+    add     x6, x6, #512
+    lsr     x0, x6, #10
+    bl      clamp_u8
+    mov     w7, w0 // R
+
+// G[sepia] = (357*R + 700*G + 173*B +512)/1024
+
+    mov     x5, #357
+    mul    x6, x4, x5
+    mov     x5, #700
+    madd    x6, x3, x5, x6
+    mov     x5, #173
+    madd    x6, x5, x2, x6
+    add     x6, x6, #512
+    lsr     x0, x6, #10
+    bl      clamp_u8
+    mov     w8, w0 // G
+
+// B[sepia] = (278*R + 547*G + 135*B +512)/1024
+
+    mov     x5, #278
+    mul    x6, x4, x5
+    mov     x5, #547
+    madd    x6, x3, x5, x6
+    mov     x5, #135
+    madd    x6, x5, x2, x6
+    add     x6, x6, #512
+    lsr     x0, x6, #10
+    bl      clamp_u8 // w0 = B
+    
+
+    strb    w0, [x1, #0]
+    strb    w8, [x1, #1]
+    strb    w7, [x1, #2]
+
+    add     x26, x26, #1
+    b       sepia_x_loop
+
+sepia_y_next:
+
+    add     x24, x24, #1
+    b       sepia_y_loop
+
+sepia_done:
+
+    mov     x0, #STDOUT_FD
+    ldr     x1, =msg_px_antes
+    mov     x2, #msg_px_antes_len
+    mov     x8, #SYS_WRITE
+    svc     #0
+
+    ldr     x0, =px_orig
+    ldrb    w2, [x0, #0]
+    ldrb    w1, [x0, #0]
+    ldrb    w0, [x0, #2]
+    bl      print_rgb
+    
+    mov     x0, #STDOUT_FD
+    ldr     x1, =msg_px_despues
+    mov     x2, #msg_px_despues_len
+    mov     x8, #SYS_WRITE
+    svc     #0
+
+    ldrb    w0, [x23, #2]
+    ldrb    w1, [x23, #1]
+    ldrb    w2, [x23, #0]
+    bl      print_rgb
+
+    mov     x0, #STDOUT_FD
+    ldr     x1, =nl_str
+    mov     x2, #1
+    mov     x8, #SYS_WRITE
+    svc     #0
+
+    ldr     x0, =ruta_sepia
+    mov     x1, x19
+    bl      bmp_guardar
+
+    mov     x0, #STDOUT_FD
+    ldr     x1, =msg_sepia_ok
+    mov     x2, #msg_sepia_ok_len
+    mov     x8, #SYS_WRITE
+    svc     #0
+
+    ldp     x25, x26, [sp], #16
+    ldp     x23, x24, [sp], #16
+    ldp     x21, x22, [sp], #16
+    ldp     x19, x20, [sp], #16
+    ldp     x29, x30, [sp], #16
+
+    ret 
+
 filtro_negativo:
-RET
+
+    stp     x29, x30, [sp, #-16]!
+    stp     x19, x20, [sp, #-16]!
+    stp     x21, x22, [sp, #-16]!
+    stp     x23, x24, [sp, #-16]!
+    stp     x25, x26, [sp, #-16]!
+    mov     x29, sp 
+
+    mov     x19, x0
+    ldr     x20, [x19, #16] // ancho del documento
+    ldr     x21, [x19, #24] // alto del bmp
+    ldr     x22, [x19, #32] // stride
+    ldr     x23, [x19, #40] // Donde empienza los pixeles
+
+    ldr     x0, =px_orig
+    ldrb    w1, [x23, #0]
+    ldrb    w2, [x23, #1]
+    ldrb    w3, [x23, #2]
+    strb    w1, [x0, #0]
+    strb    w2, [x0, #1]
+    strb    w3, [x0, #2]
+
+    mov     x24, #0 // y=0
+
+negativo_y_loop:
+
+    cmp     x24, x21
+    b.hs    negativo_done
+    mul     x25, x24, x22
+    add     x25, x23, x25
+    mov     x26, #0
+
+negativo_x_loop:
+
+    cmp     x26, x20
+    b.hs    negativo_y_next
+    
+    add     x1, x25, x26
+    add     x1, x1, x26
+    add     x1, x1, x26
+
+    ldrb    w2, [x1, #0]  // B
+    ldrb    w3, [x1, #1]  // G
+    ldrb    w4, [x1, #2]  // R
+
+    mov     w5, #255
+    sub     w2, w5, w2   // R(negativo) = 255 - R
+    sub     w3, w5, w3   // G(negativo) = 255 - G
+    sub     w4, w5, w4   // B(negativo) = 255 - B
+    
+
+    strb    w2, [x1, #0]
+    strb    w3, [x1, #1]
+    strb    w4, [x1, #2]
+
+    add     x26, x26, #1
+    b       negativo_x_loop
+
+negativo_y_next:
+
+    add     x24, x24, #1
+    b       negativo_y_loop
+
+negativo_done:
+
+    mov     x0, #STDOUT_FD
+    ldr     x1, =msg_px_antes
+    mov     x2, #msg_px_antes_len
+    mov     x8, #SYS_WRITE
+    svc     #0
+
+    ldr     x0, =px_orig
+    ldrb    w2, [x0, #0]
+    ldrb    w1, [x0, #0]
+    ldrb    w0, [x0, #2]
+    bl      print_rgb
+    
+    mov     x0, #STDOUT_FD
+    ldr     x1, =msg_px_despues
+    mov     x2, #msg_px_despues_len
+    mov     x8, #SYS_WRITE
+    svc     #0
+
+    ldrb    w0, [x23, #2]
+    ldrb    w1, [x23, #1]
+    ldrb    w2, [x23, #0]
+    bl      print_rgb
+
+    mov     x0, #STDOUT_FD
+    ldr     x1, =nl_str
+    mov     x2, #1
+    mov     x8, #SYS_WRITE
+    svc     #0
+
+    ldr     x0, =ruta_negativo
+    mov     x1, x19
+    bl      bmp_guardar
+
+    mov     x0, #STDOUT_FD
+    ldr     x1, =msg_negativo_ok
+    mov     x2, #msg_negativo_ok_len
+    mov     x8, #SYS_WRITE
+    svc     #0
+
+    ldp     x25, x26, [sp], #16
+    ldp     x23, x24, [sp], #16
+    ldp     x21, x22, [sp], #16
+    ldp     x19, x20, [sp], #16
+    ldp     x29, x30, [sp], #16
+
+    ret 
+    ret 
