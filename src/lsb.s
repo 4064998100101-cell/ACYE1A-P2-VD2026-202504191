@@ -57,11 +57,28 @@ msg_sep_line_len    = . - msg_sep_line - 1
 
 nl_str:             .asciz "\n"
 
+msg_seg_letra1:     .asciz "Segunda letra: \""
+msg_seg_letra1_len  = . - msg_seg_letra1 - 1
+
+msg_seg_letra2:     .asciz "\" > "
+msg_seg_letra2_len  = . - msg_seg_letra2 - 1
+
+msg_tratando:       .asciz "tratando de ocultar: \""
+msg_tratando_len    = . - msg_tratando - 1
+
+msg_comilla_nl:     .asciz "\"\n"
+msg_comilla_nl_len  = . - msg_comilla_nl - 1
+
+msg_seg_solo:       .asciz "segunda letra: \""
+msg_seg_solo_len    = . - msg_seg_solo - 1
+
 //==============================================================================
 // BUFFERS EN BSS
 //==============================================================================
 .section .bss
 .align 4
+last_msg_ptr:       .skip 8
+last_msg_len:       .skip 8
 ext_buf:            .skip 104
 lsb_antes:          .skip 8
 lsb_despues:        .skip 8
@@ -128,6 +145,11 @@ lsb_ocultar:
 	mov 		x20, x1				// mensaje 	
 	mov 		x21, x2 			// longitud del mensaje (longitud_msg)
 
+	ldr 		x5, =last_msg_ptr
+	str 		x20, [x5]
+	ldr 		x5, =last_msg_len
+	str 		x21, [x5]
+
 	ldr 		x22, [x19, #16]		//x22 = ancho
 	ldr 		x23, [x19, #24]		//x23 = alto
 	ldr 		x24, [x19, #32]		//x24 = funcion stride
@@ -192,7 +214,7 @@ lsb_ocultar:
 	strb 		w16, [x12]
 
 // Registrar traza si estamos en el 2d0 caracter (x9 == 1)
-	cmp     	x9, #2
+	cmp     	x9, #1
     b.ne    	.Lhide_adv_cursor
     ldr     	x0, =lsb_antes
     strb    	w13, [x0, x11]
@@ -225,8 +247,13 @@ lsb_ocultar:
 	bl 			bmp_guardar
 	texto		msg_hide_ok, msg_hide_ok_len
 
-	cmp 		x21, #2
+	ldr 		x5, =last_msg_len
+	ldr 		x1, [x5]
+    // tamañao del mensaje         
+	cmp 		x1, #2
 	b.lo 		.Lhide_ok_ret
+	ldr 		x5, =last_msg_ptr
+	ldr 		x0, [x5]
  	bl 			lsb_print_segundo_caracter
 
 .Lhide_ok_ret:
@@ -238,6 +265,7 @@ lsb_ocultar:
 .Lhide_err_nul:
     texto   msg_nul_err, msg_nul_err_len
     mov     x0, #-1
+    b       .Lhide_exit
 
 // error si no cumple con la desigualdad de capacidad
 .Lhide_err_cap:
@@ -259,12 +287,51 @@ lsb_ocultar:
 // -------------------------------------------------------------------------------------------
 
 lsb_print_segundo_caracter:
-	stp     	x29, x30, [sp, #-16]!
+    stp     	x29, x30, [sp, #-16]!
     stp     	x19, x20, [sp, #-16]!
     stp     	x21, x22, [sp, #-16]!
     stp     	x23, x24, [sp, #-16]!
+    stp     	x25, x26, [sp, #-16]!
     mov     	x29, sp
-	
+
+	mov 		x24, x0
+	mov			x25, x1
+	ldrb 		w26, [x24, #1]
+
+	// texto segunda letra
+	texto   	nl_str, 1
+    texto   	msg_seg_letra1, msg_seg_letra1_len
+    mov     	x0, #STDOUT_FD
+    add     	x1, x24, #1
+    mov     	x2, #1
+    mov     	x8, #SYS_WRITE
+    svc     	#0
+    texto   	msg_seg_letra2, msg_seg_letra2_len
+    mov     	w0, w26
+    bl      	print_bin8
+    texto   	nl_str, 1
+    texto   	nl_str, 1	
+
+	// tratando de ocultar: "<mensaje>"
+    texto  		msg_tratando, msg_tratando_len
+    mov     	x0, #STDOUT_FD
+    mov     	x1, x24
+    mov     	x2, x25
+    mov     	x8, #SYS_WRITE
+    svc     	#0
+    texto   	msg_comilla_nl, msg_comilla_nl_len
+
+    // segunda letra: "<char>"
+    texto   	msg_seg_solo, msg_seg_solo_len
+    mov     	x0, #STDOUT_FD
+    add     	x1, x24, #1
+    mov     	x2, #1
+    mov     	x8, #SYS_WRITE
+    svc     	#0
+    texto   	msg_comilla_nl, msg_comilla_nl_len
+
+
+	// tabla con los antes y despues
 	texto 		msg_sec_hdr, msg_sec_hdr_len
 
 	ldr			x19, =lsb_antes
@@ -320,6 +387,7 @@ lsb_print_segundo_caracter:
     mov     	x8, #SYS_WRITE
     svc     	#0
 
+    ldp     	x25, x26, [sp], #16
     ldp     	x23, x24, [sp], #16
     ldp     	x21, x22, [sp], #16
     ldp     	x19, x20, [sp], #16
@@ -327,7 +395,7 @@ lsb_print_segundo_caracter:
     ret
 
 // ==============================================================================================================================
-// 							OPCION 4: ocultar un mensaje 
+// 							OPCION 5: mostrar un mensaje 
 // ==============================================================================================================================
 
 lsb_extraer:
@@ -357,7 +425,7 @@ lsb_extraer:
 
 .Lext_char_loop:
 	cmp 		x27, #MAX_EXTRACT
-	b.hs 		.Lext_no_valid
+	b.hi 		.Lext_no_valid
 
 	mov 		w10, #0
 	mov 		w11, #0
@@ -420,4 +488,3 @@ lsb_extraer:
     ldp     	x19, x20, [sp], #16
     ldp     	x29, x30, [sp], #16
     ret
-	
