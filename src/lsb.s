@@ -79,37 +79,37 @@ bin_byte_buf:       .skip 8
 // Imprime w0 (0..255) en binario de 8 bits (MSB -> LSB), sin salto de linea.
 //------------------------------------------------------------------------------
 print_bin8:
-    stp     x29, x30, [sp, #-16]!
-    stp     x19, x20, [sp, #-16]!
-    stp     x21, x22, [sp, #-16]!
-    mov     x29, sp
+    stp    	 	x29, x30, [sp, #-16]!
+    stp     	x19, x20, [sp, #-16]!
+    stp    		x21, x22, [sp, #-16]!
+    mov     	x29, sp
 
-    and     w19, w0, #0xFF
-    ldr     x20, =bin_byte_buf
-    mov     x21, #0                 // i = 0..7
+    and     	w19, w0, #0xFF
+    ldr     	x20, =bin_byte_buf
+    mov     	x21, #0                 // i = 0..7
 
 .Lpbin_loop:
-    cmp     x21, #8
-    b.hs    .Lpbin_write
-    mov     w22, #7
-    sub     w22, w22, w21           // shift = 7 - i
-    lsr     w0, w19, w22
-    and     w0, w0, #1
-    add     w0, w0, #'0'
-    strb    w0, [x20, x21]
-    add     x21, x21, #1
-    b       .Lpbin_loop
+    cmp     	x21, #8
+    b.hs    	.Lpbin_write
+    mov     	w22, #7
+    sub     	w22, w22, w21           // shift = 7 - i
+    lsr     	w0, w19, w22
+    and     	w0, w0, #1
+    add     	w0, w0, #'0'
+    strb    	w0, [x20, x21]
+    add     	x21, x21, #1
+    b       	.Lpbin_loop
 
 .Lpbin_write:
-    mov     x0, #STDOUT_FD
-    mov     x1, x20
-    mov     x2, #8
-    mov     x8, #SYS_WRITE
-    svc     #0
+    mov     	x0, #STDOUT_FD
+    mov     	x1, x20
+    mov     	x2, #8
+    mov     	x8, #SYS_WRITE
+    svc     	#0
 
-    ldp     x21, x22, [sp], #16
-    ldp     x19, x20, [sp], #16
-    ldp     x29, x30, [sp], #16
+    ldp     	x21, x22, [sp], #16
+    ldp     	x19, x20, [sp], #16
+    ldp     	x29, x30, [sp], #16
     ret
 // ==============================================================================================================================
 // 							OPCION 4: ocultar un mensaje 
@@ -285,46 +285,139 @@ lsb_print_segundo_caracter:
 	texto		msg_sep_line, msg_sep_line_len
 
 .Ltr_no_sep:
-    ldrb    w0, [x19, x22]
-    bl      print_bin8
-    texto   msg_arrow, msg_arrow_len
-    ldrb    w0, [x20, x22]
-    bl      print_bin8
-    texto   nl_str, 1
+    ldrb   		w0, [x19, x22]
+    bl      	print_bin8
+    texto   	msg_arrow, msg_arrow_len
+    ldrb    	w0, [x20, x22]
+    bl      	print_bin8
+    texto   	nl_str, 1
 
-    add     x22, x22, #1
-    b       .Ltr_byte_loop
+    add     	x22, x22, #1
+    b       	.Ltr_byte_loop
 
 .Ltr_bits_out:
-    texto   msg_sep_line, msg_sep_line_len
+    texto   	msg_sep_line, msg_sep_line_len
 
-    ldr     x23, =bin_out
-    mov     x22, #0
+    ldr    	 	x23, =bin_out
+    mov     	x22, #0
 .Ltr_pack_loop:
-    cmp     x22, #8
-    b.hs    .Ltr_pack_done
-    mov     x7, #7
-    sub     x7, x7, x22             // MSB -> LSB (b7..b0)
-    ldrb    w0, [x21, x7]
-    add     w0, w0, #'0'
-    strb    w0, [x23, x22]
-    add     x22, x22, #1
-    b       .Ltr_pack_loop
+    cmp     	x22, #8
+    b.hs    	.Ltr_pack_done
+    mov     	x7, #7
+    sub     	x7, x7, x22             // MSB -> LSB (b7..b0)
+    ldrb    	w0, [x21, x7]
+    add     	w0, w0, #'0'
+    strb    	w0, [x23, x22]
+    add     	x22, x22, #1
+    b       	.Ltr_pack_loop
 
 .Ltr_pack_done:
-    mov     w0, #'\n'
-    strb    w0, [x23, #8]
-    mov     x0, #STDOUT_FD
-    mov     x1, x23
-    mov     x2, #9
-    mov     x8, #SYS_WRITE
-    svc     #0
+    mov     	w0, #'\n'
+    strb    	w0, [x23, #8]
+    mov     	x0, #STDOUT_FD
+    mov     	x1, x23
+    mov     	x2, #9
+    mov     	x8, #SYS_WRITE
+    svc     	#0
 
-    ldp     x23, x24, [sp], #16
-    ldp     x21, x22, [sp], #16
-    ldp     x19, x20, [sp], #16
-    ldp     x29, x30, [sp], #16
+    ldp     	x23, x24, [sp], #16
+    ldp     	x21, x22, [sp], #16
+    ldp     	x19, x20, [sp], #16
+    ldp     	x29, x30, [sp], #16
     ret
 
+// ==============================================================================================================================
+// 							OPCION 4: ocultar un mensaje 
+// ==============================================================================================================================
+
 lsb_extraer:
-	ret
+	stp    		x29, x30, [sp, #-16]!
+    stp     	x19, x20, [sp, #-16]!
+    stp     	x21, x22, [sp, #-16]!
+    stp     	x23, x24, [sp, #-16]!
+    stp     	x25, x26, [sp, #-16]!
+    stp     	x27, x28, [sp, #-16]!
+    mov     	x29, sp
+
+	mov 		x19, x0  					// informacion del archivo bmp
+	ldr 		x20, [x19, #16]				// ancho del archivo
+	ldr 		x21, [x19, #24]				// alto del archivo
+	ldr 		x22, [x19, #32]				// stride
+	ldr 		x23, [x19, #40]				// base de pixele
+
+	mov 		x7, #3
+	mul 		x24, x20, x7				// row_bytes = ancho *3
+
+// apuntadores 
+
+	mov 		x25, #0						// y (fila)
+	mov 		x26, #0						// byte en la fila
+	mov 		x27, #0						// caracteres leidos
+	ldr 		x28, =ext_buf
+
+.Lext_char_loop:
+	cmp 		x27, #MAX_EXTRACT
+	b.hs 		.Lext_no_valid
+
+	mov 		w10, #0
+	mov 		w11, #0
+
+.Lext_bit_loop:
+
+	cmp 		x25, x21
+	b.hs 		.Lext_no_valid
+	
+	mul 		x12, x25, x22
+	add 		x12, x23, x12
+	add 		x12, x12, x26
+
+	ldrb 		w13, [x12]
+	and 		w13, w13, #1
+	lsl 		w13, w13, w11
+	orr 		w10, w10, w13
+
+	add 		x26, x26, #1
+	cmp 		x26, x24
+	b.lo 		.Lext_next_bit
+	mov 		x26, #0
+	add 		x25, x25, #1
+
+.Lext_next_bit:
+
+	add 		w11, w11, #1
+	cmp 		w11, #8
+	b.lo 		.Lext_bit_loop
+
+	cbz 		w10, .Lext_found_null
+
+	strb 		w10, [x28, x27]
+	add 		x27, x27, #1
+	b 			.Lext_char_loop
+
+.Lext_found_null:
+    strb    	wzr, [x28, x27]
+    texto   	msg_ext_hdr, msg_ext_hdr_len
+
+    mov     	x0, #STDOUT_FD
+    mov     	x1, x28
+    mov     	x2, x27
+    mov     	x8, #SYS_WRITE
+    svc     	#0
+
+    texto   	nl_str, 1
+    mov     	x0, x27
+    b       	.Lext_exit
+
+.Lext_no_valid:
+    texto   	msg_no_valid, msg_no_valid_len
+    mov     	x0, #-1
+
+.Lext_exit:
+    ldp     	x27, x28, [sp], #16
+    ldp     	x25, x26, [sp], #16
+    ldp     	x23, x24, [sp], #16
+    ldp     	x21, x22, [sp], #16
+    ldp     	x19, x20, [sp], #16
+    ldp     	x29, x30, [sp], #16
+    ret
+	
