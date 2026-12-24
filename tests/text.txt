@@ -6,7 +6,7 @@
 
 // compila los datos y crea un archivo de prueba
 
-aarch64-linux-gnu-gcc -static -o programa src/main.c build/*.o
+aarch64-linux-gnu-gcc -static -o programa src/main.c src/*.s
 qemu-aarch64 ./programa
 
 aarch64-linux-gnu-as temperatura.s -o temperatura.o

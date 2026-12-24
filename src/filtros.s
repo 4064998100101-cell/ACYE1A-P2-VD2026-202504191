@@ -420,11 +420,11 @@ sepia_x_loop:
     ldrb    w3, [x1, #1]  // G
     ldrb    w4, [x1, #2]  // R
  
-// R[sepia] = (402*R + 788*G + 194*B +512)/1024
+// R[sepia] = (402*R + 787*G + 194*B +512)/1024
  
     mov     x5, #402
     mul     x6, x4, x5
-    mov     x5, #788
+    mov     x5, #787
     madd    x6, x5, x3, x6
     mov     x5, #194
     madd    x6, x5, x2, x6
@@ -435,13 +435,13 @@ sepia_x_loop:
     bl      clamp_u8
     mov     w7, w0            // R
  
-// G[sepia] = (357*R + 700*G + 173*B +512)/1024
+// G[sepia] = (357*R + 702*G + 172*B +512)/1024
  
     mov     x5, #357
     mul     x6, x4, x5
-    mov     x5, #700
+    mov     x5, #702
     madd    x6, x3, x5, x6
-    mov     x5, #173
+    mov     x5, #172
     madd    x6, x5, x2, x6
     mov     x5, #512
     add     x6, x6, x5
@@ -450,13 +450,13 @@ sepia_x_loop:
     bl      clamp_u8
     mov     w8, w0             // G
  
-// B[sepia] = (278*R + 547*G + 135*B +512)/1024
+// B[sepia] = (279*R + 547*G + 134*B +512)/1024
  
-    mov     x5, #278
+    mov     x5, #279
     mul     x6, x4, x5
     mov     x5, #547
     madd    x6, x3, x5, x6
-    mov     x5, #135
+    mov     x5, #134
     madd    x6, x5, x2, x6
     mov     x5, #512
     add     x6, x6, x5
@@ -494,13 +494,13 @@ sepia_done:
     ldrb    w26, [x20, #0]
     
     texto   nl_str, 1
-    calculo     R, R_len, 402, 788, 194, w24, w25, w26
+    calculo     R, R_len, 402, 787, 194, w24, w25, w26
  
     texto   nl_str, 1
-    calculo     G, G_len, 357, 700, 173, w24, w25, w26
+    calculo     G, G_len, 357, 702, 172, w24, w25, w26
  
     texto   nl_str, 1
-    calculo     B, B_len, 278, 547, 135, w24, w25, w26
+    calculo     B, B_len, 279, 547, 134, w24, w25, w26
     
     texto   msg_px_despues, msg_px_despues_len      // macro imprimir texto
  
