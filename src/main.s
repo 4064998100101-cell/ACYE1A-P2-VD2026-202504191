@@ -26,8 +26,12 @@ msg_opt_err_len   = . - msg_opt_err - 1
  
 msg_salir:        .asciz "Saliendo del programa\n"
 msg_salir_len     = . - msg_salir - 1
+msg_pedir_txt:    .asciz "Ingrese el mensaje:  "
+msg_pedir_txt_len   = . -msg_pedir_txt -1
  
 .section .bss
+.align 4
+msg_buf:            .skip 512
 .align 4
 ruta_buf:           .skip 512
 .align 4
@@ -139,7 +143,44 @@ opcion_negativo:
     b       menu_loop
  
 opcion_ocultar:
+    // 1. Pedir mensaje ASCII por stdin
+    mov     x0, #STDOUT_FD
+    ldr     x1, =msg_pedir_txt
+    mov     x2, #msg_pedir_txt_len
+    mov     x8, #SYS_WRITE
+    svc     #0
+
+    mov     x0, #STDIN_FD
+    ldr     x1, =msg_buf
+    mov     x2, #511
+    mov     x8, #SYS_READ
+    svc     #0
+    cmp     x0, #0
+    ble     menu_loop
+
+    ldr     x1, =msg_buf
+    mov     x2, #0                  // len
+msg_trim_loop:
+    cmp     x2, x0
+    b.hs    msg_trim_done
+    ldrb    w3, [x1, x2]
+    cmp     w3, #'\n'
+    b.eq    msg_trim_null
+    cmp     w3, #'\r'
+    b.eq    msg_trim_null
+    add     x2, x2, #1
+    b       msg_trim_loop
+msg_trim_null:
+    strb    wzr, [x1, x2]
+    b       msg_trim_ready
+msg_trim_done:
+    strb    wzr, [x1, x2]
+msg_trim_ready:
+
+    // 3. Llamar a lsb_ocultar(bmp_info*, msg_ptr, msg_len)
     ldr     x0, =bmp_info
+    ldr     x1, =msg_buf
+    // x2 ya contiene la longitud sin '\n' ni '\0'
     bl      lsb_ocultar
     b       menu_loop
  

@@ -547,9 +547,11 @@ filtro_negativo:
     ldr     x23, [x19, #40] // Donde empienza los pixeles
  
     ldr     x0, =px_orig
+    
     ldrb    w1, [x23, #0]
     ldrb    w2, [x23, #1]
     ldrb    w3, [x23, #2]
+
     strb    w1, [x0, #0]
     strb    w2, [x0, #1]
     strb    w3, [x0, #2]
@@ -635,7 +637,8 @@ negativo_done:
     texto       nl_str, 1
  
     texto       msg_px_despues, msg_px_despues_len
- 
+    
+ // Muestra el rgb ya con los filtros ya impuestos
     rgb_filtro  2, 1, 0
  
     texto       nl_str, 1
@@ -652,5 +655,5 @@ negativo_done:
     ldp     x19, x20, [sp], #16
     ldp     x29, x30, [sp], #16
  
-    
+ret    
     ret 
