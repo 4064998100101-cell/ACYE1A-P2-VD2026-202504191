@@ -69,7 +69,6 @@
     texto   multiplicacion, multiplicacion_len
     numero  \ext3
     texto   constante, constante_len
-    texto   igual, igual_len
     
     mov     w0, \const1
     mul     w21, \ext1, w0           
@@ -263,9 +262,9 @@ filtro_grises:
     cbz     x23, gris_ret
     ldr     x0, =px_orig
     // bit sacados de contexto basicamente
-    ldrb    w1, [x23, #3]
-    ldrb    w2, [x23, #4]
-    ldrb    w3, [x23, #5]
+    ldrb    w1, [x23, #0]
+    ldrb    w2, [x23, #1]
+    ldrb    w3, [x23, #2]
     
     strb    w1, [x0, #0]          // escribe en el primer byte(X0,0) el primer pixel RGB (W1)
     strb    w2, [x0, #1]          // escribe en el segundo byte
@@ -347,7 +346,7 @@ gris_done:
 
 
 // PIXEL RGB YA CONSTRUIDO 
-    rgb_filtro   3, 4, 5                           // Macro que muestra los valores ya con el filtro
+    rgb_filtro   0, 1, 2                           // Macro que muestra los valores ya con el filtro
 
     texto   nl_str, 1                              // macro lectura de texto
     ldr     x0, =ruta_grises

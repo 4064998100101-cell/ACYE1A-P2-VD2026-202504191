@@ -1,6 +1,6 @@
 /home/toco/proyectos/ACYE1A-P2-VD2026-202504191/tests/casa_64x64.bmp
 /home/toco/proyectos/ACYE1A-P2-VD2026-202504191/tests/casa_compleja_64x64.bmp
-/home/toco/proyectos/ACYE1A-P2-VD2026-202504191/tests/chica_2x2.bmp
+/home/toco/proyectos/ACYE1A-P2-VD2026-202504191/tests/mosaico_4096_colores_unicos_64x64.bmp
 /proyectos/ACYE1A-P2-VD2026-202504191/tests/casa_64x64.bmp
 
 
