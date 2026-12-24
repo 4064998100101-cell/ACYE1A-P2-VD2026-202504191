@@ -1,5 +1,6 @@
 /home/toco/proyectos/ACYE1A-P2-VD2026-202504191/tests/casa_64x64.bmp
 /home/toco/proyectos/ACYE1A-P2-VD2026-202504191/tests/casa_compleja_64x64.bmp
+/home/toco/proyectos/ACYE1A-P2-VD2026-202504191/tests/chica_2x2.bmp
 /proyectos/ACYE1A-P2-VD2026-202504191/tests/casa_64x64.bmp
 
 
@@ -11,3 +12,6 @@ qemu-aarch64 ./programa
 aarch64-linux-gnu-as temperatura.s -o temperatura.o
 aarch64-linux-gnu-ld temperatura.o -o temperatura
 qemu-aarch64 ./temperatura
+
++======================================+
+----------------------------------------
