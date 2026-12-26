@@ -265,7 +265,7 @@ lsb_ocultar:
 	ldr 		x5, =last_msg_len
 	ldr 		x1, [x5]
     // tamañao del mensaje         
-	cmp 		x1, #2                                                               // cambios
+	cmp 		x1, #2                                                              // cambios
 	b.lo 		.Lhide_ok_ret
 	ldr 		x5, =last_msg_ptr
 	ldr 		x0, [x5]

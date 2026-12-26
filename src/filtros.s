@@ -273,6 +273,7 @@ filtro_grises:
  
     mov     x24, #0               //y=0
  
+ 
 gris_y_loop:
  
     cmp     x24, x21 
@@ -397,15 +398,18 @@ filtro_sepia:
     strb    w2, [x0, #1]
     strb    w3, [x0, #2]
  
-    mov     x24, #0 // y=0
- 
+
+    mov     x24, #0         // y=0,  si quiero  Mitad superior empezar desde lsr x24, x21, #1 
+   // sub     x21, x21, #32   // mitad inferior
+   // sub     x20, x20, #32   // parte izquierda
+    
 sepia_y_loop:
  
     cmp     x24, x21
     b.hs    sepia_done
     mul     x25, x24, x22
     add     x25, x23, x25
-    mov     x26, #0
+    mov     x26, #0         // Si quiero que se ve la parte derecha  lsr    x26, x20, #1
  
 sepia_x_loop:
  
@@ -559,7 +563,7 @@ filtro_negativo:
     strb    w3, [x0, #2]
  
     mov     x24, #0 // y=0
- 
+
  
 negativo_y_loop:
  
