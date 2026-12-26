@@ -37,7 +37,7 @@ msg_cap_err_len 	= . - msg_cap_err -1
 msg_nul_err: 		.asciz "Error el mensaje no reconoce los bytes nulos"
 msg_nul_err_len 	= . - msg_nul_err -1
 
-msg_hide_ok:        .asciz "----------------------------------------\nMensaje oculto guardado en tests/salida_oculta.bmp\n"
+msg_hide_ok:        .asciz "----------------------------------------\nMensaje oculto guardado en tests/ocultar_mostrar/salida_oculta.bmp\n"
 msg_hide_ok_len     = . - msg_hide_ok - 1
 
 msg_ext_hdr:        .asciz "----------------------------------------\nMensaje extraido: "
@@ -359,6 +359,8 @@ lsb_print_segundo_caracter:             // x20 = mensaje, x21 = longitud
     ldrb    w0, [x20, #1]
     bl      print_bin8
     texto   nl_str, 1
+
+    texto  msg_hide_ok, msg_hide_ok_len
 
     ldp     x21, x22, [sp], #16
     ldp     x19, x20, [sp], #16
