@@ -75,12 +75,22 @@ msg_seg_solo_len    = . - msg_seg_solo - 1
 //==============================================================================
 // BUFFERS EN BSS
 //==============================================================================
+t_tratando:     .ascii "tratando de ocultar: \""
+t_tratando_len = . - t_tratando
+t_letra:        .ascii "\"\nsegunda letra: "
+t_letra_len = . - t_letra
+t_mayor:        .ascii " > "
+t_mayor_len = . - t_mayor
+t_r:            .ascii "R "
+t_b:            .ascii "B "
+t_g:            .ascii "G "
+
 .section .bss
 .align 4
 last_msg_ptr:       .skip 8
 last_msg_len:       .skip 8
 ext_buf:            .skip 104
-lsb_antes:          .skip 8
+lsb_antes:          .skip 9
 lsb_despues:        .skip 8
 lsb_bits:           .skip 8
 bin_out:            .skip 16
@@ -214,7 +224,12 @@ lsb_ocultar:
 	strb 		w16, [x12]
 
 // Registrar traza si estamos en el 2d0 caracter (x9 == 1)
-	cmp     	x9, #1
+	cmp     	x9, #2
+    b.ne    	9f
+    cbnz    	w11, 9f
+    ldr     	x0, =lsb_antes
+    strb    	w13, [x0, #8]
+    9:  cmp     x9, #1
     b.ne    	.Lhide_adv_cursor
     ldr     	x0, =lsb_antes
     strb    	w13, [x0, x11]
@@ -286,113 +301,70 @@ lsb_ocultar:
 // imprime los 8 bytes modificados del 2do caracter (indice1) y los 8 bits
 // -------------------------------------------------------------------------------------------
 
-lsb_print_segundo_caracter:
-    stp     	x29, x30, [sp, #-16]!
-    stp     	x19, x20, [sp, #-16]!
-    stp     	x21, x22, [sp, #-16]!
-    stp     	x23, x24, [sp, #-16]!
-    stp     	x25, x26, [sp, #-16]!
-    mov     	x29, sp
+lsb_print_segundo_caracter:             // x20 = mensaje, x21 = longitud
+    stp     x29, x30, [sp, #-16]!
+    stp     x19, x20, [sp, #-16]!
+    stp     x21, x22, [sp, #-16]!
 
-	mov 		x24, x0
-	mov			x25, x1
-	ldrb 		w26, [x24, #1]
+    texto   t_tratando, t_tratando_len
+    mov     x0, #STDOUT_FD
+    mov     x1, x20
+    mov     x2, x21
+    mov     x8, #SYS_WRITE
+    svc     #0
+    texto   t_letra, t_letra_len
+    mov     x0, #STDOUT_FD
+    add     x1, x20, #1                 // segunda letra
+    mov     x2, #1
+    mov     x8, #SYS_WRITE
+    svc     #0
+    texto   t_mayor, t_mayor_len
+    ldrb    w0, [x20, #1]
+    bl      print_bin8
+    texto   nl_str, 1
 
-	// texto segunda letra
-	texto   	nl_str, 1
-    texto   	msg_seg_letra1, msg_seg_letra1_len
-    mov     	x0, #STDOUT_FD
-    add     	x1, x24, #1
-    mov     	x2, #1
-    mov     	x8, #SYS_WRITE
-    svc     	#0
-    texto   	msg_seg_letra2, msg_seg_letra2_len
-    mov     	w0, w26
-    bl      	print_bin8
-    texto   	nl_str, 1
-    texto   	nl_str, 1	
+    mov     x22, #0                     // i = 0..7
+.Ltr_loop:
+    cmp     x22, #0                     // etiquetas solo en las 3 primeras
+    b.ne    1f
+    texto   t_r, 2
+1:  cmp     x22, #1
+    b.ne    2f
+    texto   t_b, 2
+2:  cmp     x22, #2
+    b.ne    3f
+    texto   t_g, 2
+3:  ldr     x19, =lsb_antes
+    ldrb    w0, [x19, x22]
+    bl      print_bin8
+    texto   msg_arrow, msg_arrow_len
+    ldr     x19, =lsb_despues
+    ldrb    w0, [x19, x22]
+    bl      print_bin8
+    texto   nl_str, 1
+    cmp     x22, #2                     // separador cada 3 bytes
+    b.eq    4f
+    cmp     x22, #5
+    b.ne    5f
+4:  texto   msg_sep_line, msg_sep_line_len
+5:  add     x22, x22, #1
+    cmp     x22, #8
+    b.lo    .Ltr_loop
 
-	// tratando de ocultar: "<mensaje>"
-    texto  		msg_tratando, msg_tratando_len
-    mov     	x0, #STDOUT_FD
-    mov     	x1, x24
-    mov     	x2, x25
-    mov     	x8, #SYS_WRITE
-    svc     	#0
-    texto   	msg_comilla_nl, msg_comilla_nl_len
+    ldr     x19, =lsb_antes
+    ldrb    w0, [x19, #8]               // noveno byte: no lo usa esta letra
+    bl      print_bin8
+    texto   nl_str, 1
+    texto   msg_sep_line, msg_sep_line_len
+    ldrb    w0, [x20, #1]
+    bl      print_bin8
+    texto   nl_str, 1
 
-    // segunda letra: "<char>"
-    texto   	msg_seg_solo, msg_seg_solo_len
-    mov     	x0, #STDOUT_FD
-    add     	x1, x24, #1
-    mov     	x2, #1
-    mov     	x8, #SYS_WRITE
-    svc     	#0
-    texto   	msg_comilla_nl, msg_comilla_nl_len
-
-
-	// tabla con los antes y despues
-	texto 		msg_sec_hdr, msg_sec_hdr_len
-
-	ldr			x19, =lsb_antes
-	ldr 		x20, =lsb_despues
-	ldr 		x21, =lsb_bits
-	mov 		x22, #0			// i = 0...7
-
-.Ltr_byte_loop:
-
-	cmp 		x22, #8
-	b.hs 		.Ltr_bits_out
-
-	cbz 		x22, .Ltr_no_sep
-	mov 		x6, #3
-	udiv 		x7, x22, x6
-	msub 		x8, x7, x6, x22
-	cbnz 		x8, .Ltr_no_sep
-	texto		msg_sep_line, msg_sep_line_len
-
-.Ltr_no_sep:
-    ldrb   		w0, [x19, x22]
-    bl      	print_bin8
-    texto   	msg_arrow, msg_arrow_len
-    ldrb    	w0, [x20, x22]
-    bl      	print_bin8
-    texto   	nl_str, 1
-
-    add     	x22, x22, #1
-    b       	.Ltr_byte_loop
-
-.Ltr_bits_out:
-    texto   	msg_sep_line, msg_sep_line_len
-
-    ldr    	 	x23, =bin_out
-    mov     	x22, #0
-.Ltr_pack_loop:
-    cmp     	x22, #8
-    b.hs    	.Ltr_pack_done
-    mov     	x7, #7
-    sub     	x7, x7, x22             // MSB -> LSB (b7..b0)
-    ldrb    	w0, [x21, x7]
-    add     	w0, w0, #'0'
-    strb    	w0, [x23, x22]
-    add     	x22, x22, #1
-    b       	.Ltr_pack_loop
-
-.Ltr_pack_done:
-    mov     	w0, #'\n'
-    strb    	w0, [x23, #8]
-    mov     	x0, #STDOUT_FD
-    mov     	x1, x23
-    mov     	x2, #9
-    mov     	x8, #SYS_WRITE
-    svc     	#0
-
-    ldp     	x25, x26, [sp], #16
-    ldp     	x23, x24, [sp], #16
-    ldp     	x21, x22, [sp], #16
-    ldp     	x19, x20, [sp], #16
-    ldp     	x29, x30, [sp], #16
+    ldp     x21, x22, [sp], #16
+    ldp     x19, x20, [sp], #16
+    ldp     x29, x30, [sp], #16
     ret
+
 
 // ==============================================================================================================================
 // 							OPCION 5: mostrar un mensaje 
