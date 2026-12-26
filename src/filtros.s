@@ -548,6 +548,8 @@ filtro_negativo:
  
     ldr     x0, =px_orig
     
+    // Aqui se va a guardar los datos del px original
+
     ldrb    w1, [x23, #0]
     ldrb    w2, [x23, #1]
     ldrb    w3, [x23, #2]
@@ -604,6 +606,7 @@ negativo_done:
     original    px_orig
  
     ldr     x20, =px_orig
+
     ldrb    w24, [x20, #2]
     ldrb    w25, [x20, #1]
     ldrb    w26, [x20, #0]

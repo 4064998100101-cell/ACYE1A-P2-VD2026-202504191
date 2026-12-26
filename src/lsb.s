@@ -224,12 +224,12 @@ lsb_ocultar:
 	strb 		w16, [x12]
 
 // Registrar traza si estamos en el 2d0 caracter (x9 == 1)
-	cmp     	x9, #2
+	cmp     	x9, #2                                                                     // cambios + 1
     b.ne    	9f
     cbnz    	w11, 9f
     ldr     	x0, =lsb_antes
     strb    	w13, [x0, #8]
-    9:  cmp     x9, #1
+    9:  cmp     x9, #1                                                                     //cambios
     b.ne    	.Lhide_adv_cursor
     ldr     	x0, =lsb_antes
     strb    	w13, [x0, x11]
@@ -265,7 +265,7 @@ lsb_ocultar:
 	ldr 		x5, =last_msg_len
 	ldr 		x1, [x5]
     // tamañao del mensaje         
-	cmp 		x1, #2
+	cmp 		x1, #2                                                               // cambios
 	b.lo 		.Lhide_ok_ret
 	ldr 		x5, =last_msg_ptr
 	ldr 		x0, [x5]
@@ -314,12 +314,12 @@ lsb_print_segundo_caracter:             // x20 = mensaje, x21 = longitud
     svc     #0
     texto   t_letra, t_letra_len
     mov     x0, #STDOUT_FD
-    add     x1, x20, #1                 // segunda letra
+    add     x1, x20, #1                                                         // segunda letra, cambios
     mov     x2, #1
     mov     x8, #SYS_WRITE
     svc     #0
     texto   t_mayor, t_mayor_len
-    ldrb    w0, [x20, #1]
+    ldrb    w0, [x20, #1]                                                       // cambios
     bl      print_bin8
     texto   nl_str, 1
 
@@ -356,7 +356,7 @@ lsb_print_segundo_caracter:             // x20 = mensaje, x21 = longitud
     bl      print_bin8
     texto   nl_str, 1
     texto   msg_sep_line, msg_sep_line_len
-    ldrb    w0, [x20, #1]
+    ldrb    w0, [x20, #1]                                                       // cambios
     bl      print_bin8
     texto   nl_str, 1
 
