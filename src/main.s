@@ -1,4 +1,3 @@
-
 .global aes_main
  
 .equ    SYS_READ,   63
@@ -143,7 +142,9 @@ opcion_negativo:
     b       menu_loop
  
 opcion_ocultar:
-    // 1. Pedir mensaje ASCII por stdin
+
+    bl      recargar
+    cbnz    x0, carga_error
     mov     x0, #STDOUT_FD
     ldr     x1, =msg_pedir_txt
     mov     x2, #msg_pedir_txt_len
@@ -178,13 +179,18 @@ msg_trim_done:
 msg_trim_ready:
 
     // 3. Llamar a lsb_ocultar(bmp_info*, msg_ptr, msg_len)
+
     ldr     x0, =bmp_info
     ldr     x1, =msg_buf
+    
     // x2 ya contiene la longitud sin '\n' ni '\0'
+    
     bl      lsb_ocultar
     b       menu_loop
  
 opcion_extraer:
+    bl      recargar
+    cbnz    x0, carga_error
     ldr     x0, =bmp_info
     bl      lsb_extraer
     b       menu_loop
@@ -196,17 +202,17 @@ opcion_salir:
     mov     x8, #SYS_WRITE
     svc     #0
  
-    b       aes_ret             // volver a main.c
+    b       aes_ret                   // volver a main.c
 
 recargar:
     stp     x29, x30, [sp, #-16]!
     ldr     x1, =bmp_info
-    ldr     x0, [x1, #40]           // inicio del buffer actual
+    ldr     x0, [x1, #40]             // inicio del buffer actual
     mov     x8, #214                // brk: libera el buffer
     svc     #0
     ldr     x0, =ruta_buf
-    ldr     x1, =bmp_info
-    bl      bmp_abrir_y_cargar      // x0 = 0 si cargo bien
+    ldr     x1, =bmp_info   
+    bl      bmp_abrir_y_cargar        // x0 = 0 si cargo bien
     ldp     x29, x30, [sp], #16
     ret
 
