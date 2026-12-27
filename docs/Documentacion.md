@@ -186,11 +186,11 @@ Cada opción representa una función del proyecto:
 
 | Caso | Mensaje mostrado | Captura |
 |---|---|---|
-| Ruta relativa | Error: la ruta debe ser absoluta (iniciar con `/`) | `![Error ruta relativa](capturas/err_ruta.png)` |
-| Archivo inexistente | Error al abrir o cargar la imagen BMP | `![Error archivo inexistente](capturas/err_no_existe.png)` |
+| Ruta relativa | Error: la ruta debe ser absoluta (iniciar con `/`) | ![Error ruta relativa](capturas/err_ruta.png) |
+| Archivo inexistente | Error al abrir o cargar la imagen BMP | ![Error archivo inexistente](capturas/err_no_existe.png) |
 | Cabecera inválida | Error: formato BMP no válido o no soportado (firma != `BM`, bpp != `24` o compresión != `0`) | `![Error cabecera inválida](capturas/err_cabecera.png)` |
-| Mensaje demasiado grande | `Error el mensaje excede la capacidad de la imagen.` | `![Error mensaje grande](capturas/err_capacidad.png)` |
-| Imagen sin mensaje válido (extraer) | `Error La imagen no contiene un mensaje valido` | `![Error sin mensaje](capturas/err_no_valido.png)` |
+| Mensaje demasiado grande | `Error el mensaje excede la capacidad de la imagen.` | ![Error mensaje grande](capturas/err_capacidad.png) |
+| Imagen sin mensaje válido (extraer) | `Error La imagen no contiene un mensaje valido` | ![Error sin mensaje](capturas/err_no_valido.png) |
 
 ## 11. Padding y alto negativo
 
