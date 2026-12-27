@@ -171,4 +171,41 @@ Cada opción representa una función del proyecto:
  
 * **Opción 6: Salir.** Solo termina el programa.
 
+### Cabecera del archivo BMP
+
+| Campo | Offset | Tamaño | Cómo lo valida el programa |
+|---|---|---|---|
+| Firma (`bfType`) | `0x00` (`0`) | 2 bytes | Verifica que sea `'B'`, `'M'` (`0x4D42`) |
+| Offset de píxeles (`bfOffBits`) | `0x0A` (`10`) | 4 bytes | Lee el desplazamiento donde inicia el arreglo de píxeles en el archivo |
+| Ancho (`biWidth`) | `0x12` (`18`) | 4 bytes | Lee el ancho en píxeles (`> 0`) y lo guarda en `bmp_info + 16` |
+| Alto (`biHeight`) | `0x16` (`22`) | 4 bytes | Lee el alto con signo (`> 0` *bottom-up*, `< 0` *top-down*) y guarda su valor absoluto en `bmp_info + 24` |
+| Bits por píxel (`biBitCount`) | `0x1C` (`28`) | 2 bytes | Verifica que sea exactamente `24` bits por píxel (RGB/BGR sin paleta) |
+| Compresión (`biCompression`) | `0x1E` (`30`) | 4 bytes | Verifica que sea `0` (`BI_RGB`, sin compresión) |
+
+## 10. Errores controlados
+
+| Caso | Mensaje mostrado | Captura |
+|---|---|---|
+| Ruta relativa | Error: la ruta debe ser absoluta (iniciar con `/`) | `![Error ruta relativa](capturas/err_ruta.png)` |
+| Archivo inexistente | Error al abrir o cargar la imagen BMP | `![Error archivo inexistente](capturas/err_no_existe.png)` |
+| Cabecera inválida | Error: formato BMP no válido o no soportado (firma != `BM`, bpp != `24` o compresión != `0`) | `![Error cabecera inválida](capturas/err_cabecera.png)` |
+| Mensaje demasiado grande | `Error el mensaje excede la capacidad de la imagen.` | `![Error mensaje grande](capturas/err_capacidad.png)` |
+| Imagen sin mensaje válido (extraer) | `Error La imagen no contiene un mensaje valido` | `![Error sin mensaje](capturas/err_no_valido.png)` |
+
+## 11. Padding y alto negativo
+
+| Imagen | Qué prueba | Resultado obtenido | Captura |
+|---|---|---|---|
+| Imagen con ancho no múltiplo de 4 (ej. `padding != 0`) | Verifica que el recorrido use `row_bytes = ancho * 3` y avance por fila con `stride = row_bytes + padding` sin corromper los bytes de relleno | Los filtros y la esteganografía LSB se aplican correctamente sin desfasar las filas | `![Prueba padding](capturas/prueba_padding.png)` |
+| Imagen con `biHeight < 0` (*top-down*) | Verifica la lectura correcta del signo del alto y el orden de filas en memoria | La imagen se carga, procesa y guarda con la orientación vertical esperada | `![Prueba alto negativo](capturas/prueba_alto_negativo.png)` |
+
+## 12. Entero contra punto flotante
+
+| Píxel (R,G,B) | Filtro | Decimal | Programa | Diferencia |
+|---|---|---|---|---|
+| `(255, 0, 0)` | Grises | `0.299*255 = 76.245` → `76` | `(306*255 + 512) >> 10 = 76` | `0` |
+| `(100, 150, 200)` | Grises | `0.299*100 + 0.587*150 + 0.114*200 = 140.75` → `141` | `(306*100 + 601*150 + 117*200 + 512) >> 10 = 141` | `0` |
+| `(100, 150, 200)` | Sepia `R'` | `0.393*100 + 0.769*150 + 0.189*200 = 192.45` → `192` | `(402*100 + 787*150 + 194*200 + 512) >> 10 = 192` | `0` |
+| `(100, 150, 200)` | Sepia `G'` | `0.349*100 + 0.686*150 + 0.168*200 = 171.40` → `171` | `(357*100 + 702*150 + 172*200 + 512) >> 10 = 171` | `0` |
+| `(100, 150, 200)` | Sepia `B'` | `0.272*100 + 0.534*150 + 0.131*200 = 133.50` → `134` | `(279*100 + 547*150 + 134*200 + 512) >> 10 = 133` | `-1` |
 
