@@ -161,12 +161,12 @@ Cada opción representa una función para el desarrollo del proyecto
 * **Opcion 4 Ocultar mensaje:**
 
 ![Ejemplo 1 o](capturas/filtroocultarcaptura.png)
-![Ejemplo 1 oc](capturas/filtroocultarcaptura2.png)
+
 
 * **Opcion 5 Demostrar mensaje:**
 
 ![Ejemplo 1 d](capturas/filtromostrarcaptura.png)
-![Ejemplo 1 de](capturas/filtromostrarcaptura2.png)
+
 
 * **Opcion 6 Salir:** Solo sale del programa
 
