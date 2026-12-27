@@ -260,7 +260,6 @@ lsb_ocultar:
 	ldr 		x0, =ruta_oculta
 	mov 		x1, x19
 	bl 			bmp_guardar
-	texto		msg_hide_ok, msg_hide_ok_len
 
 	ldr 		x5, =last_msg_len
 	ldr 		x1, [x5]
