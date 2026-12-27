@@ -1,7 +1,3 @@
-<<<<<<< HEAD
-
-=======
->>>>>>> origin/main
 .global aes_main
  
 .equ    SYS_READ,   63
@@ -29,11 +25,8 @@ msg_opt_err_len   = . - msg_opt_err - 1
  
 msg_salir:        .asciz "Saliendo del programa\n"
 msg_salir_len     = . - msg_salir - 1
-<<<<<<< HEAD
-=======
 msg_pedir_txt:    .asciz "Ingrese el mensaje:  "
 msg_pedir_txt_len   = . -msg_pedir_txt -1
->>>>>>> origin/main
  
 .section .bss
 .align 4
@@ -149,9 +142,7 @@ opcion_negativo:
     b       menu_loop
  
 opcion_ocultar:
-<<<<<<< HEAD
-    ldr     x0, =bmp_info
-=======
+
 
     bl      recargar
     cbnz    x0, carga_error
@@ -195,16 +186,15 @@ msg_trim_ready:
     
     // x2 ya contiene la longitud sin '\n' ni '\0'
     
->>>>>>> origin/main
+
     bl      lsb_ocultar
     b       menu_loop
  
 opcion_extraer:
-<<<<<<< HEAD
-=======
+
     bl      recargar
     cbnz    x0, carga_error
->>>>>>> origin/main
+
     ldr     x0, =bmp_info
     bl      lsb_extraer
     b       menu_loop
@@ -216,30 +206,17 @@ opcion_salir:
     mov     x8, #SYS_WRITE
     svc     #0
  
-<<<<<<< HEAD
-    b       aes_ret             // volver a main.c
-=======
     b       aes_ret                   // volver a main.c
->>>>>>> origin/main
 
 recargar:
     stp     x29, x30, [sp, #-16]!
     ldr     x1, =bmp_info
-<<<<<<< HEAD
-    ldr     x0, [x1, #40]           // inicio del buffer actual
-    mov     x8, #214                // brk: libera el buffer
-    svc     #0
-    ldr     x0, =ruta_buf
-    ldr     x1, =bmp_info
-    bl      bmp_abrir_y_cargar      // x0 = 0 si cargo bien
-=======
     ldr     x0, [x1, #40]             // inicio del buffer actual
     mov     x8, #214                // brk: libera el buffer
     svc     #0
     ldr     x0, =ruta_buf
     ldr     x1, =bmp_info   
     bl      bmp_abrir_y_cargar        // x0 = 0 si cargo bien
->>>>>>> origin/main
     ldp     x29, x30, [sp], #16
     ret
 

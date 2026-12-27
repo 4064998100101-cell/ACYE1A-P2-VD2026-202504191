@@ -1,20 +1,3 @@
-<<<<<<< HEAD
-.global lsb_ocultar
-.global lsb_extraer
-
-.section .text
-
-.section .rodata
-ruta_ocultar: .asciz "/home/toco/proyectos/ACYE1A-P2-VD2026-202504191/tests/ocultar_mostrar/ocultar.bmp"
-ruta_mostrar: .asciz "/home/toco/proyectos/ACYE1A-P2-VD2026-202504191/tests/ocultar_mostrar/mostrar.bmp"
-
-
-
-lsb_ocultar:
-	ret
-lsb_extraer:
-	ret
-=======
 .global lsb_ocultar
 .global lsb_extraer
 
@@ -478,4 +461,3 @@ lsb_extraer:
     ldp     	x19, x20, [sp], #16
     ldp     	x29, x30, [sp], #16
     ret
->>>>>>> origin/main
