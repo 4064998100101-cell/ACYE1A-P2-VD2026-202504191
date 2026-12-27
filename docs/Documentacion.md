@@ -196,8 +196,8 @@ Cada opción representa una función del proyecto:
 
 | Imagen | Qué prueba | Resultado obtenido | Captura |
 |---|---|---|---|
-| Imagen con ancho no múltiplo de 4 (ej. `padding != 0`) | Verifica que el recorrido use `row_bytes = ancho * 3` y avance por fila con `stride = row_bytes + padding` sin corromper los bytes de relleno | Los filtros y la esteganografía LSB se aplican correctamente sin desfasar las filas | `![Prueba padding](capturas/prueba_padding.png)` |
-| Imagen con `biHeight < 0` (*top-down*) | Verifica la lectura correcta del signo del alto y el orden de filas en memoria | La imagen se carga, procesa y guarda con la orientación vertical esperada | `![Prueba alto negativo](capturas/prueba_alto_negativo.png)` |
+| Imagen con ancho no múltiplo de 4 (ej. `padding != 0`) | Verifica que el recorrido use `row_bytes = ancho * 3` y avance por fila con `stride = row_bytes + padding` sin corromper los bytes de relleno | Los filtros y la esteganografía LSB se aplican correctamente sin desfasar las filas | ![Prueba padding](capturas/prueba_padding.png) |
+| Imagen con `biHeight < 0` (*top-down*) | Verifica la lectura correcta del signo del alto y el orden de filas en memoria | La imagen se carga, procesa y guarda con la orientación vertical esperada | ![Prueba alto negativo](capturas/prueba_alto_negativo.png) |
 
 ## 12. Entero contra punto flotante
 
