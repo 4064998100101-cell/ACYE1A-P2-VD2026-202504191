@@ -122,7 +122,7 @@ Cada opción representa una función para el desarrollo del proyecto
   * `G' = 255 - G`
   * `B' = 255 - B`
 
- ## 7. Esteganografía (LSB)
+## 7. Esteganografía (LSB)
 
 * **Validaciones:** comprueba capacidad `(msg_len + 1) * 8 <= ancho * alto * 3` (incluyendo el terminador `0x00`) y rechaza bytes nulos (`0x00`) dentro del mensaje de entrada.
 
@@ -131,6 +131,17 @@ Cada opción representa una función para el desarrollo del proyecto
 * **Extracción:** lee bits hasta reconstruir `0x00`, con límite máximo de **100 caracteres** (`MAX_EXTRACT`); si no hay terminador válido dentro del límite/imagen, reporta error.
 
 * **Ejemplo (`Hola mundo`):** al ocultar `"Hola mundo"`, se guarda el BMP de salida y se imprime la traza binaria (`antes > despues`) del carácter configurado para inspección.
-  
+
+![Muestra](capturas/muestra.png)
+
+## 8. Diagrama de flujo 
+
+![Diagrama](capturas/diagrama.png)
+
+## 9. Pruebas
+
+### Archivo de entrada
+
+![Ejemplo 1](capturas/muchoscolores.png)
 
 
