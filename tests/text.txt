@@ -1,4 +1,5 @@
 /home/toco/proyectos/ACYE1A-P2-VD2026-202504191/tests/casa_64x64.bmp
+/home/toco/proyectos/ACYE1A-P2-VD2026-202504191/tests/salida_multicolor.bmp
 /home/toco/proyectos/ACYE1A-P2-VD2026-202504191/tests/casa_compleja_64x64.bmp
 /home/toco/proyectos/ACYE1A-P2-VD2026-202504191/tests/mosaico_4096_colores_unicos_64x64.bmp
 /proyectos/ACYE1A-P2-VD2026-202504191/tests/casa_64x64.bmp
@@ -6,7 +7,7 @@
 
 // compila los datos y crea un archivo de prueba
 
-aarch64-linux-gnu-gcc -static -o programa src/main.c build/*.o
+aarch64-linux-gnu-gcc -static -o programa src/main.c src/*.s
 qemu-aarch64 ./programa
 
 aarch64-linux-gnu-as temperatura.s -o temperatura.o
