@@ -144,4 +144,30 @@ Cada opción representa una función para el desarrollo del proyecto
 
 ![Ejemplo 1](capturas/muchoscolores.png)
 
+* **Opcion 1 Filtro sepia:**
+![Ejemplo 1 s](capturas/filtrosepiacaptura.png)
+![Ejemplo 1 se](capturas/filtrosepiacaptura2.png)
+
+* **Opcion 2 Filtro escala de grises:**
+![Ejemplo 1 g](capturas/filtrogriscaptura.png)
+![Ejemplo 1 gr](capturas/filtrogriscaptura2.png)
+
+* **Opcion 3 Filtro negativo:**
+
+![Ejemplo 1 n](capturas/filtronegativocaptura.png)
+![Ejemplo 1 ne](capturas/filtronegativocaptura2.png)
+
+
+* **Opcion 4 Ocultar mensaje:**
+
+![Ejemplo 1 o](capturas/filtroocultarcaptura.png)
+![Ejemplo 1 oc](capturas/filtroocultarcaptura2.png)
+
+* **Opcion 5 Demostrar mensaje:**
+
+![Ejemplo 1 d](capturas/filtromostrarcaptura.png)
+![Ejemplo 1 de](capturas/filtromostrarcaptura2.png)
+
+* **Opcion 6 Salir:** Solo sale del programa
+
 
