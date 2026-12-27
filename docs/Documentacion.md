@@ -105,8 +105,32 @@ Cada opción representa una función para el desarrollo del proyecto
 
 ### Calculos:
 
-- Sepia:
-- Escala de grises:
-- Negativo:     
+### Cálculos (Fórmulas RGB)
+
+**Sepia:**
+
+- Fórmula en enteros escalados (`* 1024`, `+ 512`, `>> 10`):
+    * `R' = (402 * R + 787 * G + 194 * B + 512) >> 10`
+    * `G' = (357 * R + 702 * G + 172 * B + 512) >> 10`
+    * `B' = (279 * R + 547 * G + 134 * B + 512) >> 10`
+
+**Escala de grises:**
+- Fórmula en enteros escalados (`* 1024`, `+ 512`, `>> 10`):
+    * `Y = (306 * R + 601 * G + 117 * B + 512) >> 10`
+**Negativo:**
+  * `R' = 255 - R`
+  * `G' = 255 - G`
+  * `B' = 255 - B`
+
+ ## 7. Esteganografía (LSB)
+
+* **Validaciones:** comprueba capacidad `(msg_len + 1) * 8 <= ancho * alto * 3` (incluyendo el terminador `0x00`) y rechaza bytes nulos (`0x00`) dentro del mensaje de entrada.
+
+* **Inserción:** escribe los 8 bits de cada carácter limpiando el bit 0 con `AND 0xFE` y aplicando `ORR bit`, respetando `stride` y cerrando con `0x00`.
+
+* **Extracción:** lee bits hasta reconstruir `0x00`, con límite máximo de **100 caracteres** (`MAX_EXTRACT`); si no hay terminador válido dentro del límite/imagen, reporta error.
+
+* **Ejemplo (`Hola mundo`):** al ocultar `"Hola mundo"`, se guarda el BMP de salida y se imprime la traza binaria (`antes > despues`) del carácter configurado para inspección.
+  
 
 
