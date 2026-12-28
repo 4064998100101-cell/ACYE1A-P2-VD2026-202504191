@@ -2,8 +2,8 @@
 /home/toco/proyectos/ACYE1A-P2-VD2026-202504191/tests/salida_multicolor.bmp
 /home/toco/proyectos/ACYE1A-P2-VD2026-202504191/tests/casa_compleja_64x64.bmp
 /home/toco/proyectos/ACYE1A-P2-VD2026-202504191/tests/mosaico_4096_colores_unicos_64x64.bmp
-/home/toco/proyectos/ACYE1A-P2-VD2026-202504191/tests/prueba_alto_negativo.bmp
-/proyectos/ACYE1A-P2-VD2026-202504191/tests/casa_64x64.bmp
+/home/toco/proyectos/ACYE1A-P2-VD2026-202504191/tests/paisaje.bmp
+
 
 
 // compila los datos y crea un archivo de prueba
@@ -11,9 +11,25 @@
 aarch64-linux-gnu-gcc -static -o programa src/main.c src/*.s
 qemu-aarch64 ./programa
 
-aarch64-linux-gnu-as temperatura.s -o temperatura.o
-aarch64-linux-gnu-ld temperatura.o -o temperatura
-qemu-aarch64 ./temperatura
+// aarch64-linux-gnu-gcc -g -static 
+aarch64-linux-gnu-as main.s -o main.o
+aarch64-linux-gnu-ld main.o -o main
+qemu-aarch64 ./main
 
 +======================================+
 ----------------------------------------
+
+
+	aarch64-linux-gnu-gcc -g -static $^ -o $@
+
+	
+//////-------------------------------------------------------------------
+#include <stdio.h>
+
+extern void aes_main (void);
+
+int main (){
+    printf("Ejecutando el aes_main C /n");
+    aes_main();
+    return 0;
+}

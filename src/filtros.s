@@ -585,10 +585,9 @@ negativo_x_loop:
     ldrb    w3, [x1, #1]  // G
     ldrb    w4, [x1, #2]  // R
  
-    mov     w5, #255
-    sub     w2, w5, w2   // R(negativo) = 255 - R
-    sub     w3, w5, w3   // G(negativo) = 255 - G
-    sub     w4, w5, w4   // B(negativo) = 255 - B
+    eor     w2, w2, #255        // B = 255 - B
+    eor     w3, w3, #255        // G = 255 - G
+    eor     w4, w4, #255        // R = 255 - R
     
  
     strb    w2, [x1, #0]  // aqui lo tira al registro x1

@@ -1,4 +1,4 @@
-.global aes_main
+.global _start
  
 .equ    SYS_READ,   63
 .equ    SYS_WRITE,  64
@@ -37,7 +37,7 @@ ruta_buf:           .skip 512
 bmp_info:           .skip 64
  
 .section .text
-aes_main:
+_start:
     stp     x29, x30, [sp, #-16]!
     stp     x19, x20, [sp, #-16]!
     mov     x29, sp
