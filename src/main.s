@@ -236,6 +236,9 @@ carga_error:
     svc     #0
  
 aes_ret:
-    ldp     x19, x20, [sp], #16
-    ldp     x29, x30, [sp], #16
+    // ldp     x19, x20, [sp], #16
+    // ldp     x29, x30, [sp], #16
+mov     x0, #0
+mov     x8, #93             // exit
+svc     #0
     ret
