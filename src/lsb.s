@@ -166,7 +166,8 @@ lsb_ocultar:
 	ldr 		x25, [x19, #40] 	//x25 = base de los pixele
 
 	// Validamos la capacidad (longitud_msg + 1)*8 <= ancho*alto*3
-
+    cmp         x21, #100
+    b.hi        .Lhide_err_cap
 	add 		x5, x21, #1  		// longitud_msg + 1
 	lsl 		x5, x5, #3			// (longitud_msg + 1 )*8
 
