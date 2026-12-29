@@ -17,7 +17,7 @@ build/%.o: src/%.s
 
 $(TARGET): $(OBJS)
 	@mkdir -p build
-	$(LD) $(LDFLAGS) $(OBJS) -o $@     #aarch64-linux-gnu-gcc -g -static $^ -o $@
+	$(LD) $(LDFLAGS) $(OBJS) -o $@     
 	
 run: $(TARGET)
 	qemu-aarch64 ./$(TARGET)
