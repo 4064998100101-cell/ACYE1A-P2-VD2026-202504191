@@ -1,7 +1,7 @@
 AS  := aarch64-linux-gnu-as
 LD  := aarch64-linux-gnu-ld
 ASFLAGS := -g
-LDFLAGS :=						#	
+LDFLAGS :=					
 TARGET := build/proyecto2
 
 SRCS := src/main.s src/menu.s src/bmp.s src/filtros.s src/lsb.s
