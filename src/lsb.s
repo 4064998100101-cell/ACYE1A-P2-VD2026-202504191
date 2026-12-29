@@ -166,7 +166,7 @@ lsb_ocultar:
 	ldr 		x25, [x19, #40] 	//x25 = base de los pixele
 
 	// Validamos la capacidad (longitud_msg + 1)*8 <= ancho*alto*3
-    cmp         x21, #100
+    cmp         x21, #100                                                               //MAXIMO DE la longitud de los mensajes
     b.hi        .Lhide_err_cap
 	add 		x5, x21, #1  		// longitud_msg + 1
 	lsl 		x5, x5, #3			// (longitud_msg + 1 )*8
@@ -199,7 +199,7 @@ lsb_ocultar:
 .Lhide_char_loop:
 
 	cmp 		x9, x21
-	b.hi 		.Lhide_done			// ya se escrio el '\0'
+	b.hi 		.Lhide_done			// ya se escribio el '\0'
 	b.eq 		.Lhide_set_null
 	ldrb 		w10, [x20, x9]
 	b 			.Lhide_write_bits
@@ -265,7 +265,7 @@ lsb_ocultar:
 	ldr 		x5, =last_msg_len
 	ldr 		x1, [x5]
     // tamañao del mensaje         
-	cmp 		x1, #2                                                              // cambios
+	cmp 		x1, #1                                                              // cambios
 	b.lo 		.Lhide_ok_ret
 	ldr 		x5, =last_msg_ptr
 	ldr 		x0, [x5]

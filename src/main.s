@@ -146,6 +146,7 @@ opcion_ocultar:
 
     bl      recargar
     cbnz    x0, carga_error
+
     mov     x0, #STDOUT_FD
     ldr     x1, =msg_pedir_txt
     mov     x2, #msg_pedir_txt_len
@@ -161,7 +162,7 @@ opcion_ocultar:
     ble     menu_loop
 
     ldr     x1, =msg_buf
-    mov     x2, #0                  // len
+    mov     x2, #0                  // longitud limpia
 msg_trim_loop:
     cmp     x2, x0
     b.hs    msg_trim_done
@@ -186,7 +187,6 @@ msg_trim_ready:
     
     // x2 ya contiene la longitud sin '\n' ni '\0'
     
-
     bl      lsb_ocultar
     b       menu_loop
  

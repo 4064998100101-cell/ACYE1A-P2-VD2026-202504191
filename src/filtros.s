@@ -263,8 +263,8 @@ filtro_grises:
     ldr     x0, =px_orig
     // bit sacados de contexto basicamente
     ldrb    w1, [x23, #0]
-    ldrb    w2, [x23, #1]
-    ldrb    w3, [x23, #2]
+    ldrb    w2, [x23, #2]
+    ldrb    w3, [x23, #1]
     
     strb    w1, [x0, #0]          // escribe en el primer byte(X0,0) el primer pixel RGB (W1)
     strb    w2, [x0, #1]          // escribe en el segundo byte
@@ -606,7 +606,8 @@ negativo_done:
     texto       msg_px_antes, msg_px_antes_len
  
     original    px_orig
- 
+    
+ // Esto no se modifica en en nada porque es el bit original
     ldr     x20, =px_orig
 
     ldrb    w24, [x20, #2]

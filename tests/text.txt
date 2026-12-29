@@ -3,6 +3,7 @@
 /home/toco/proyectos/ACYE1A-P2-VD2026-202504191/tests/casa_compleja_64x64.bmp
 /home/toco/proyectos/ACYE1A-P2-VD2026-202504191/tests/mosaico_4096_colores_unicos_64x64.bmp
 /home/toco/proyectos/ACYE1A-P2-VD2026-202504191/tests/paisaje.bmp
+/home/toco/proyectos/ACYE1A-P2-VD2026-202504191/tests/ocultar_mostrar/salida_oculta.bmp
 
 
 
